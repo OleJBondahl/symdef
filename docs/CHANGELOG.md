@@ -2,6 +2,10 @@
 
 What changed in the public surface of each release: a name added, removed or moved, and a type that widened. Every change to `surface.toml` has a line here. The reasons are in [the decisions](DECISIONS.md).
 
+## 0.40.0
+
+- Changed: `text_tag` draws one `<text>` per line of a multi-line `content`, stacked as slot text is, by the cap rule; a one-line text is unchanged (D145).
+
 ## 0.39.0
 
 - Added: `reference_labels(columns, rows, *, column_kind="letters", row_kind="numbers", row_order="top_down") -> (column labels, row labels)`, the labels of a reference grid, letters A to Z or numbers, rows counted top down or bottom up (D143).
