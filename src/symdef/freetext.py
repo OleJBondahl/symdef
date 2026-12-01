@@ -6,7 +6,7 @@ from xml.sax.saxutils import quoteattr
 from symdef.errors import InvalidValueError
 from symdef.font import FontMetrics, cap_height
 from symdef.geometry import Box, Point, Weight
-from symdef.slottext import Anchor, TextPlacement
+from symdef.slottext import Anchor, TextPlacement, row_shifts
 from symdef.svg import _num, check_colour, slot_text_tag
 
 type Corner = Literal["NW", "NE", "SW", "SE"]
@@ -44,7 +44,12 @@ def text_tag(  # noqa: PLR0913 - one free text tag is these things
     at: At = "baseline",
     font: FontMetrics | None = None,
 ) -> str:
-    """Return one SVG `<text>` fragment in millimetres, anchored at `point`.
+    """Return the SVG `<text>` fragment in millimetres, anchored at `point`: one tag per line.
+
+    A `content` with line breaks stacks its lines as slot text does (D95): `LINE_PITCH` cap
+    heights apart, each row upright (or turned as one) and in reading order, the first line at
+    `point` and the next ones after it, or the block centred on `point` with `at="centre"`. A
+    one-line `content` gives the one tag it always did (D145).
 
     `height_mm` is the font size. `anchor` says which end of the text sits on `point`. `turn`
     rotates the text -90 degrees about the baseline point. `Weight.THICK` is `font-weight="bold"`.
@@ -62,18 +67,28 @@ def text_tag(  # noqa: PLR0913 - one free text tag is these things
     check_colour("tint", tint)
     check_colour("muted", muted)
     shift = _baseline_shift(at, font, height_mm)
-    x, y = (point.x + shift, point.y) if turn else (point.x, point.y + shift)
-    return slot_text_tag(
-        (_num(x), _num(y)),
-        _num(height_mm),
-        anchor=anchor,
-        fill=muted or tint or "#000",
-        family=quoteattr(font_family),
-        content=content,
-        turn=turn,
-        bold=weight is Weight.THICK,
-        classes=classes,
-    )
+    lines = content.split("\n")
+    pitch = cap_height(font, height_mm)
+    tags = []
+    for line, row in zip(
+        lines, row_shifts(0.5 if at == "centre" else 0.0, len(lines)), strict=True
+    ):
+        across = shift + row * pitch
+        x, y = (point.x + across, point.y) if turn else (point.x, point.y + across)
+        tags.append(
+            slot_text_tag(
+                (_num(x), _num(y)),
+                _num(height_mm),
+                anchor=anchor,
+                fill=muted or tint or "#000",
+                family=quoteattr(font_family),
+                content=line,
+                turn=turn,
+                bold=weight is Weight.THICK,
+                classes=classes,
+            )
+        )
+    return "".join(tags)
 
 
 def corner_text(

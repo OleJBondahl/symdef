@@ -115,10 +115,19 @@ def _before(slot: Slot) -> float:
     return (1 - (slot.side.dx if slot.turn else slot.side.dy)) / 2
 
 
+def row_shifts(before: float, count: int) -> tuple[float, ...]:
+    """Return each of `count` lines' shift from the first line's baseline, in cap heights (D95).
+
+    `before` is the share of the block that lies before the first line, 0 to 1; the lines are
+    `LINE_PITCH` apart. Slot text and `text_tag` stack through this one function (D145).
+    """
+    lead = before * extra_lines(count, LINE_PITCH)
+    return tuple(LINE_PITCH * i - lead for i in range(count))
+
+
 def stack_shifts(slot: Slot, count: int) -> tuple[float, ...]:
     """Return each of `count` lines' shift from a single line's baseline, in cap heights (D95)."""
-    before = _before(slot) * extra_lines(count, LINE_PITCH)
-    return tuple(LINE_PITCH * i - before for i in range(count))
+    return row_shifts(_before(slot), count)
 
 
 def _grid_block(

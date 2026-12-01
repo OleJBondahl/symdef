@@ -1,10 +1,15 @@
 """`text_tag` and `corner_text`: free text in millimetres (D100)."""
 
+import re
+
 import pytest
 
 from symdef import Box, FontMetrics, Point, TextPlacement, Weight, corner_text, text_tag, text_width
 from symdef.errors import InvalidValueError
-from symdef.slottext import Anchor
+from symdef.font import LINE_PITCH, cap_height
+from symdef.geometry import Direction
+from symdef.model import Slot
+from symdef.slottext import Anchor, slot_lines
 from symdef.svg import _num
 
 FAMILY = "Test Sans"
@@ -204,3 +209,53 @@ def test_a_turned_corner_text_reads_upward_inside_the_corner(corner, point, anch
     assert got == TextPlacement(point, anchor, turned=True)
     out = text_tag("K1", got.point, 2.5, anchor=got.anchor, font_family=FAMILY, turn=True)
     assert "rotate(-90" in out
+
+
+def _rows(out: str) -> list[tuple[float, float, str]]:
+    """Return each tag's (x, y, content) in the order written."""
+    found = re.findall(r'<text[^>]* x="([-\d.]+)" y="([-\d.]+)"[^>]*>([^<]*)</text>', out)
+    return [(float(x), float(y), c) for x, y, c in found]
+
+
+PITCH = LINE_PITCH * 0.72 * 2.5
+
+
+def test_a_two_line_tag_draws_two_rows_at_the_slot_pitch():
+    out = text_tag("K1\nK2", Point(10, 20), 2.5, anchor="start", font_family=FAMILY)
+    assert _rows(out) == [(10.0, 20.0, "K1"), (10.0, pytest.approx(20 + PITCH), "K2")]
+    slot = Slot("t", Point(10, 20), Direction.S, (4, 4))
+    first, second = slot_lines(slot, "K1\nK2", 2.5, None)
+    assert second.point.y - first.point.y == pytest.approx(PITCH)
+
+
+def test_a_turned_two_line_tag_stacks_east_and_every_row_is_turned():
+    out = text_tag("K1\nK2", Point(10, 20), 2.5, anchor="start", font_family=FAMILY, turn=True)
+    assert _rows(out) == [(10.0, 20.0, "K1"), (pytest.approx(10 + PITCH), 20.0, "K2")]
+    assert out.count('transform="rotate(-90 ') == 2
+
+
+@pytest.mark.parametrize("turn", [False, True])
+def test_a_centred_two_line_tag_straddles_the_point(turn):
+    out = text_tag(
+        "K1\nK2",
+        Point(10, 20),
+        2.5,
+        anchor="middle",
+        font_family=FAMILY,
+        turn=turn,
+        at="centre",
+        font=ASCENT,
+    )
+    low, high = (r[0] if turn else r[1] for r in _rows(out))
+    pitch = LINE_PITCH * cap_height(ASCENT, 2.5)
+    assert high - low == pytest.approx(pitch, abs=1e-3)
+    assert (low + high) / 2 == pytest.approx(
+        (10 if turn else 20) + ASCENT.ascent / ASCENT.units_per_em * 2.5 - 1.25, abs=1e-3
+    )
+
+
+def test_a_one_line_tag_is_the_one_tag_it_was():
+    assert tag() == (
+        '<text x="10" y="20.5" font-size="2.5" text-anchor="start" fill="#000" stroke="none" '
+        'font-family="Test Sans">K1</text>'
+    )
