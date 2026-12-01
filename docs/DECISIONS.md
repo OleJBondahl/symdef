@@ -1862,3 +1862,10 @@ Cost if wrong: additive name, minor 0.39.0. No type is added for the kinds; a ca
 Decided: (C8.2). `reference_origin(columns, rows, width, height, cell)` takes the grid `reference_cell` takes and `cell`, a (column label, row label) pair, and returns the cell's min corner as a `GridPoint`: the first whole division that `reference_cell` places in the cell (`ceil(index * extent / count)` per axis), so `reference_cell(..., reference_origin(..., c, r)) == (c, r)` for every cell. An unknown label raises `InvalidValueError` listing the known ones; a grid with more labels than divisions on an axis raises it too, since such a cell holds no whole division.
 Why: a caller that links to a cell needs its corner and computed it again from the same cell rule, off the grid.
 Cost if wrong: additive name, minor 0.39.0. The corner is on the grid, rounded up; a caller that wants the exact fractional corner of a cell divides the box itself.
+
+## D145: `text_tag` stacks a multi-line text as slot text does
+
+Decided: no new name. A `content` with line breaks gives one `<text>` per line, joined, stacked through `slottext.row_shifts`, the function `stack_shifts` now calls, so slot text and free text share one pitch (`LINE_PITCH` cap heights), one reading order and one upright rule. The first line sits at `point` and the next ones after it (east of it with `turn`); with `at="centre"` the block is centred on `point`. A one-line `content` draws the same bytes as before. `text_footprint` already measures the block.
+Deviation: `text_tag` takes no grid, so a font whose `text_block` is "grid" is stacked by the cap rule, not in whole divisions as `slot_lines` does. A caller that needs grid rows places each line itself.
+Why: a consumer sets two-line reference tags; the caller measures the tag text and checks its ink against the keep, so no lint rule is added.
+Cost if wrong: minor 0.40.0, a changed result for a call that gave a newline (one tag with a raw line feed before). The grid-font case is a later decision if a caller needs it.

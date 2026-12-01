@@ -716,6 +716,15 @@ tag = text_tag("K1", placed.point, 2.5, anchor=placed.anchor, font_family="Sans"
 assert tag.startswith('<text x="30" y="24" font-size="2.5" text-anchor="end"')
 ```
 
+A `content` with line breaks gives one `<text>` per line, stacked as slot text is: `LINE_PITCH` cap
+heights apart, the first line at the point (the block centred on it with `at="centre"`). A font whose `text_block` is
+"grid" is stacked by the cap rule here (D145).
+
+```python
+two = text_tag("K1\nK2", Point(10, 20), 2.5, anchor="start", font_family="Sans")
+assert two.count("<text") == 2
+```
+
 `text_tag` also takes `classes` (the element's `class`, left out when empty) and `at`, which says
 what `point` is across the line: `"baseline"` (the default), `"top"` (the top of the em box, so the
 baseline lies `ascent` below it, or to the right of it when `turn` is set) or `"centre"` (the middle
