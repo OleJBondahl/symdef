@@ -127,3 +127,5 @@ they stay true. Agents: start at [AGENTS.md](AGENTS.md).
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).

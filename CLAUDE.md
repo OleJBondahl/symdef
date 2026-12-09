@@ -50,6 +50,7 @@ spec section 11 exactly as written; a new name gets a decision entry.
   the attribution line your session gives; work on a feature branch from `main`, never commit to
   `main` directly. The orchestrator reviews, merges, pushes and tags the release (`vX.Y.Z`,
   matching `version` in `pyproject.toml`); an implementer does not.
+- Maintainers work on a feature branch, run `just ci`, and push main directly with no pull request; CONTRIBUTING.md binds outside contributors only.
 - Never edit another repo. A change a consumer needs because of yours goes in your hand-back.
 - No file here (code, tests, docs, README, DECISIONS, this file) names an application that uses the toolkit. User-facing files are complete on their own; the docs site holds everything a user needs (owner 2026-10-07, 2026-10-22).
 
