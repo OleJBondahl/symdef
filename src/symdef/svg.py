@@ -132,15 +132,24 @@ def id_attr(ident: str) -> str:
     return f' id="{_attr(ident)}"' if ident else ""
 
 
+def class_attr(classes: str) -> str:
+    """Return ` class="..."`, escaped, or nothing for an empty `classes` (D146)."""
+    return f" class={quoteattr(classes)}" if classes else ""
+
+
 def data_attrs(data: Sequence[tuple[str, str]]) -> str:
     """Return ` data-NAME="value"` for each pair in order, values escaped (D146).
 
-    Raises InvalidValueError for a name that does not match `[a-z][a-z0-9-]*`.
+    Raises InvalidValueError for a name that does not match `[a-z][a-z0-9-]*` or that repeats.
     """
-    for name, _ in data:
+    names = [name for name, _ in data]
+    for name in names:
         if _DATA_NAME.fullmatch(name) is None:
             message = f"data name {name!r} must match [a-z][a-z0-9-]*"
             raise InvalidValueError(message)
+    if len(set(names)) != len(names):
+        message = f"data names must be unique, got {names!r}"
+        raise InvalidValueError(message)
     return "".join(f' data-{name}="{_attr(value)}"' for name, value in data)
 
 

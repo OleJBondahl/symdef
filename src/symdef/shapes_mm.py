@@ -6,7 +6,7 @@ from xml.sax.saxutils import quoteattr
 from symdef.errors import InvalidValueError, UnknownNameError
 from symdef.geometry import Weight
 from symdef.model import Library
-from symdef.svg import _num, check_colour, data_attrs, id_attr, title_tag
+from symdef.svg import _num, check_colour, class_attr, data_attrs, id_attr, title_tag
 
 type Box4 = tuple[float, float, float, float]
 type Pt = tuple[float, float]
@@ -155,10 +155,10 @@ def group_mm(  # noqa: PLR0913 - one identity part per keyword
     out when empty (D146). `title` becomes the group's first child `<title>`. `body` is written
     as given, so a fragment already in mm keeps its numbers; `at` has at most four decimals.
     Raises InvalidValueError for an `ident` with whitespace or a data name that is not
-    `[a-z][a-z0-9-]*`.
+    `[a-z][a-z0-9-]*` or that repeats.
     """
     head = id_attr(ident)
-    head += f" class={quoteattr(classes)}" if classes else ""
+    head += class_attr(classes)
     head += data_attrs(data)
     return (
         f'<g{head} transform="translate({_num(at[0])} {_num(at[1])})">{title_tag(title)}{body}</g>'

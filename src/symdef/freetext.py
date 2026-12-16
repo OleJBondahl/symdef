@@ -58,7 +58,7 @@ def text_tag(  # noqa: PLR0913 - one free text tag is these things
     The fill is `muted` when given, else `tint`, else black; each is `#rgb`, `#rrggbb` or a colour
     name. `font_family` is escaped here for the attribute. `classes` is the element's `class`,
     left out when empty. `data` is `(name, value)` pairs written as `data-NAME="value"` after the
-    `class` on every line's tag, values escaped (D146); a name that is not `[a-z][a-z0-9-]*` raises.
+    `class` on every line's tag, values escaped (D146); a bad or repeated name raises.
 
     `at` says what `point` is across the line. `baseline` (the default) is the baseline. `top` is
     the top of the em box, so the baseline lies `ascent` below it (right of it when turned).

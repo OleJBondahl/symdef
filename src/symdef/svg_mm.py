@@ -30,6 +30,7 @@ from symdef.svg import (
     check_colour,
     check_texts,
     check_tint,
+    class_attr,
     data_attrs,
     group_open,
     id_attr,
@@ -217,6 +218,7 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
     required_slots: Sequence[str] = (),
     library: Library | None = None,
     ident: str = "",
+    classes: str = "",
     data: Sequence[tuple[str, str]] = (),
     title: str = "",
 ) -> str:
@@ -260,7 +262,8 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
         library: The library whose `lines` and `dash` give each size the caller leaves None, so
             one call to `Library.with_settings` changes every width and dash drawn here.
         ident: The group's `id`, written first; empty leaves it out (D146).
-        data: `(name, value)` pairs written as `data-NAME="value"` after the `id`, in order; the
+        classes: The group's `class`, written after the `id`; empty leaves it out (D146).
+        data: `(name, value)` pairs written as `data-NAME="value"` after the `class`, in order; the
             values are escaped (D146).
         title: Text of a `<title>` written as the group's first child; empty leaves it out (D146).
 
@@ -277,7 +280,7 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
             the muted colour is not a hex colour or a colour name, a
             dash-dot element is drawn and `dash_dot_mm` is None, or `texts` is given and misses a
             required slot; the message names it and the symbol. Also an `ident` with whitespace or a
-            `data` name that is not `[a-z][a-z0-9-]*`.
+            `data` name that is not `[a-z][a-z0-9-]*` or that repeats.
     """
     check_tint(tint)
     check_colour("muted", muted)
@@ -297,7 +300,7 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
         muted,
     )
     lines = [
-        group_open(muted, id_attr(ident) + data_attrs(data)),
+        group_open(muted, id_attr(ident) + class_attr(classes) + data_attrs(data)),
         *([title_tag(title)] if title else []),
         *(_element(mm, e, tint) for e in symbol.elements),
         *_slot_texts(mm, symbol, texts),

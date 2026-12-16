@@ -733,7 +733,7 @@ ascent from `font=`, a `FontMetrics`, and raise `InvalidValueError` without one 
 
 ## Bare shapes in millimetres
 
-`group_mm(body, at, *, classes="", ident="", data=(), title="")` puts a fragment inside one `<g id="..." class="..." data-NAME="..." transform="translate(x y)">` that moves it to `at`, a point in millimetres; each of `ident`, `classes`, `data` and `title` is left out when empty. `title` becomes a `<title>` as the group's first child; `to_fragment_mm` takes `ident`, `data` and `title` too. An `ident` with whitespace or a data name outside `[a-z][a-z0-9-]*` raises `InvalidValueError`; values and titles are escaped (D146). The body is written as given (D125).
+`group_mm(body, at, *, classes="", ident="", data=(), title="")` puts a fragment inside one `<g id="..." class="..." data-NAME="..." transform="translate(x y)">` that moves it to `at`, a point in millimetres; each of `ident`, `classes`, `data` and `title` is left out when empty. `title` becomes a `<title>` as the group's first child; `to_fragment_mm` takes `ident`, `classes`, `data` and `title` too, on its own `<g>`. An `ident` with whitespace or a data name outside `[a-z][a-z0-9-]*`, or repeated in one `data`, raises `InvalidValueError`; values and titles are escaped (D146). The body is written as given (D125).
 
 `rect_mm(box, *, library, weight, stroke, fill, dash=None, classes="")`,
 `outline_mm(box, *, library, weight, stroke, dash=None, classes="")` and
