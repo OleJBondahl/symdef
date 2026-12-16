@@ -112,9 +112,50 @@ def check_tint(tint: str | None) -> None:
     check_colour("tint", tint)
 
 
-def group_open(muted: str | None = None) -> str:
-    """Return the opening `<g>` of a symbol: black strokes, or the muted colour's."""
-    return _GROUP_OPEN if muted is None else _GROUP_OPEN.replace('"#000"', f'"{muted}"')
+_DATA_NAME = re.compile(r"[a-z][a-z0-9-]*")
+_WHITESPACE = re.compile(r"\s")
+
+
+def _attr(value: str) -> str:
+    """Make text safe inside a double-quoted attribute value (D146)."""
+    return _content(value).replace('"', "&quot;").replace("\n", "&#10;").replace("\t", "&#9;")
+
+
+def id_attr(ident: str) -> str:
+    """Return ` id="..."`, or nothing for an empty `ident`; whitespace raises (D146).
+
+    Raises InvalidValueError for an `ident` that holds whitespace, which SVG forbids in an id.
+    """
+    if _WHITESPACE.search(ident):
+        message = f"ident {ident!r} must not contain whitespace"
+        raise InvalidValueError(message)
+    return f' id="{_attr(ident)}"' if ident else ""
+
+
+def data_attrs(data: Sequence[tuple[str, str]]) -> str:
+    """Return ` data-NAME="value"` for each pair in order, values escaped (D146).
+
+    Raises InvalidValueError for a name that does not match `[a-z][a-z0-9-]*`.
+    """
+    for name, _ in data:
+        if _DATA_NAME.fullmatch(name) is None:
+            message = f"data name {name!r} must match [a-z][a-z0-9-]*"
+            raise InvalidValueError(message)
+    return "".join(f' data-{name}="{_attr(value)}"' for name, value in data)
+
+
+def title_tag(title: str) -> str:
+    """Return `<title>...</title>` with the text escaped, or nothing for an empty `title` (D146)."""
+    return f"<title>{_content(title)}</title>" if title else ""
+
+
+def group_open(muted: str | None = None, identity: str = "") -> str:
+    """Return the opening `<g>` of a symbol: black strokes, or the muted colour's.
+
+    `identity` is the finished `id` and `data-*` attributes, written first.
+    """
+    base = _GROUP_OPEN if muted is None else _GROUP_OPEN.replace('"#000"', f'"{muted}"')
+    return base.replace("<g", f"<g{identity}", 1)
 
 
 def _stroke(
@@ -387,15 +428,16 @@ def slot_text_tag(  # noqa: PLR0913 - one slot text tag is these things
     turn: bool = False,
     bold: bool = False,
     classes: str = "",
+    data: Sequence[tuple[str, str]] = (),
 ) -> str:
     """Render one text at its baseline point; a turned one is rotated -90 about that point.
 
     `family` is the finished `font-family` attribute value, quotes included. `bold` adds
-    `font-weight="bold"` (D100); `classes` adds a leading `class` (D117); `text_tag` shares this
-    code.
+    `font-weight="bold"` (D100); `classes` adds a leading `class` (D117); `data` adds `data-*`
+    after it (D146); `text_tag` shares this code.
     """
     x, y = at
-    cls = f" class={quoteattr(classes)}" if classes else ""
+    cls = (f" class={quoteattr(classes)}" if classes else "") + data_attrs(data)
     rotate = f' transform="rotate(-90 {x} {y})"' if turn else ""
     weight = ' font-weight="bold"' if bold else ""
     return (

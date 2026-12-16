@@ -725,7 +725,7 @@ two = text_tag("K1\nK2", Point(10, 20), 2.5, anchor="start", font_family="Sans")
 assert two.count("<text") == 2
 ```
 
-`text_tag` also takes `classes` (the element's `class`, left out when empty) and `at`, which says
+`text_tag` also takes `data`, `(name, value)` pairs written as `data-NAME="value"` after the `class` (D146), `classes` (the element's `class`, left out when empty) and `at`, which says
 what `point` is across the line: `"baseline"` (the default), `"top"` (the top of the em box, so the
 baseline lies `ascent` below it, or to the right of it when `turn` is set) or `"centre"` (the middle
 of the em box; with `turn` the text reads upward centred on the point). `top` and `centre` take the
@@ -733,7 +733,7 @@ ascent from `font=`, a `FontMetrics`, and raise `InvalidValueError` without one 
 
 ## Bare shapes in millimetres
 
-`group_mm(body, at, *, classes="")` puts a fragment inside one `<g class="..." transform="translate(x y)">` that moves it to `at`, a point in millimetres; `classes` is left out when empty. The body is written as given (D125).
+`group_mm(body, at, *, classes="", ident="", data=(), title="")` puts a fragment inside one `<g id="..." class="..." data-NAME="..." transform="translate(x y)">` that moves it to `at`, a point in millimetres; each of `ident`, `classes`, `data` and `title` is left out when empty. `title` becomes a `<title>` as the group's first child; `to_fragment_mm` takes `ident`, `data` and `title` too. An `ident` with whitespace or a data name outside `[a-z][a-z0-9-]*` raises `InvalidValueError`; values and titles are escaped (D146). The body is written as given (D125).
 
 `rect_mm(box, *, library, weight, stroke, fill, dash=None, classes="")`,
 `outline_mm(box, *, library, weight, stroke, dash=None, classes="")` and

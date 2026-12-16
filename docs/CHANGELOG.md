@@ -2,6 +2,10 @@
 
 What changed in the public surface of each release: a name added, removed or moved, and a type that widened. Every change to `surface.toml` has a line here. The reasons are in [the decisions](DECISIONS.md).
 
+## 0.41.0
+
+- Changed: `group_mm(body, at, *, classes="", ident="", data=(), title="")` and `to_fragment_mm(..., ident="", data=(), title="")` write an element `id`, `data-*` attributes and a first-child `<title>`; `text_tag(..., data=())` writes `data-*` after `class`. Every default leaves the output byte-identical to 0.40.0; an `ident` with whitespace or a data name outside `[a-z][a-z0-9-]*` raises `InvalidValueError` (D146).
+
 ## 0.40.0
 
 - Changed: `text_tag` draws one `<text>` per line of a multi-line `content`, stacked as slot text is, by the cap rule; a one-line text is unchanged (D145).

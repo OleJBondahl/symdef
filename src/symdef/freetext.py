@@ -1,5 +1,6 @@
 """Free text: one `<text>` tag in millimetres, and where a box's corner puts its baseline (D100)."""
 
+from collections.abc import Sequence
 from typing import Literal
 from xml.sax.saxutils import quoteattr
 
@@ -43,6 +44,7 @@ def text_tag(  # noqa: PLR0913 - one free text tag is these things
     classes: str = "",
     at: At = "baseline",
     font: FontMetrics | None = None,
+    data: Sequence[tuple[str, str]] = (),
 ) -> str:
     """Return the SVG `<text>` fragment in millimetres, anchored at `point`: one tag per line.
 
@@ -55,7 +57,8 @@ def text_tag(  # noqa: PLR0913 - one free text tag is these things
     rotates the text -90 degrees about the baseline point. `Weight.THICK` is `font-weight="bold"`.
     The fill is `muted` when given, else `tint`, else black; each is `#rgb`, `#rrggbb` or a colour
     name. `font_family` is escaped here for the attribute. `classes` is the element's `class`,
-    left out when empty.
+    left out when empty. `data` is `(name, value)` pairs written as `data-NAME="value"` after the
+    `class` on every line's tag, values escaped (D146); a name that is not `[a-z][a-z0-9-]*` raises.
 
     `at` says what `point` is across the line. `baseline` (the default) is the baseline. `top` is
     the top of the em box, so the baseline lies `ascent` below it (right of it when turned).
@@ -86,6 +89,7 @@ def text_tag(  # noqa: PLR0913 - one free text tag is these things
                 turn=turn,
                 bold=weight is Weight.THICK,
                 classes=classes,
+                data=data,
             )
         )
     return "".join(tags)

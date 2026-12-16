@@ -30,9 +30,12 @@ from symdef.svg import (
     check_colour,
     check_texts,
     check_tint,
+    data_attrs,
     group_open,
+    id_attr,
     slot_align,
     slot_text_tag,
+    title_tag,
 )
 
 
@@ -213,6 +216,9 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
     texts: Mapping[str, str] | None = None,
     required_slots: Sequence[str] = (),
     library: Library | None = None,
+    ident: str = "",
+    data: Sequence[tuple[str, str]] = (),
+    title: str = "",
 ) -> str:
     """Render a symbol as a `<g>` fragment in millimetres, with no `scale(`.
 
@@ -253,6 +259,10 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
         required_slots: The slots the symbol must have a string for, as in `to_fragment`.
         library: The library whose `lines` and `dash` give each size the caller leaves None, so
             one call to `Library.with_settings` changes every width and dash drawn here.
+        ident: The group's `id`, written first; empty leaves it out (D146).
+        data: `(name, value)` pairs written as `data-NAME="value"` after the `id`, in order; the
+            values are escaped (D146).
+        title: Text of a `<title>` written as the group's first child; empty leaves it out (D146).
 
     Returns:
         The `<g>...</g>` fragment text, ending with a single newline.
@@ -266,7 +276,8 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
         InvalidValueError: `cap_ratio` and `library` are both None, naming both. The tint or
             the muted colour is not a hex colour or a colour name, a
             dash-dot element is drawn and `dash_dot_mm` is None, or `texts` is given and misses a
-            required slot; the message names it and the symbol.
+            required slot; the message names it and the symbol. Also an `ident` with whitespace or a
+            `data` name that is not `[a-z][a-z0-9-]*`.
     """
     check_tint(tint)
     check_colour("muted", muted)
@@ -286,7 +297,8 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
         muted,
     )
     lines = [
-        group_open(muted),
+        group_open(muted, id_attr(ident) + data_attrs(data)),
+        *([title_tag(title)] if title else []),
         *(_element(mm, e, tint) for e in symbol.elements),
         *_slot_texts(mm, symbol, texts),
         "</g>",
