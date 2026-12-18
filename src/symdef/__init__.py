@@ -15,7 +15,7 @@ from symdef.files import load_bundle, load_library
 from symdef.fitted import fitted_symbol, fitted_table
 from symdef.font import FontMetrics, em_height, text_divisions, text_footprint, text_width
 from symdef.fontmeasure import measure_font
-from symdef.freetext import corner_text, text_tag
+from symdef.freetext import corner_text, text_ink_box, text_tag
 from symdef.geometry import (
     Arc,
     Box,
@@ -33,6 +33,7 @@ from symdef.geometry import (
 )
 from symdef.gridmeasure import Measure, measure
 from symdef.gridtypes import GridBox, GridPoint, GridPort
+from symdef.ink import Ink, InkArc, InkCircle, InkText, read_ink
 from symdef.leads import leads, only_ports
 from symdef.model import (
     Allow,
@@ -101,7 +102,11 @@ __all__ = [
     "GridBox",
     "GridPoint",
     "GridPort",
+    "Ink",
+    "InkArc",
     "InkBoxes",
+    "InkCircle",
+    "InkText",
     "InvalidValueError",
     "Library",
     "LibraryError",
@@ -160,6 +165,7 @@ __all__ = [
     "pattern_ports",
     "pole_pitch",
     "pole_port",
+    "read_ink",
     "rect_mm",
     "reference_cell",
     "reference_labels",
@@ -178,6 +184,7 @@ __all__ = [
     "text_boxes_prefix",
     "text_divisions",
     "text_footprint",
+    "text_ink_box",
     "text_tag",
     "text_width",
     "to_divisions",

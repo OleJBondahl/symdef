@@ -5,7 +5,7 @@ from typing import Literal
 from xml.sax.saxutils import quoteattr
 
 from symdef.errors import InvalidValueError
-from symdef.font import FontMetrics, cap_height
+from symdef.font import FontMetrics, cap_height, text_width
 from symdef.geometry import Box, Point, Weight
 from symdef.slottext import Anchor, TextPlacement, row_shifts
 from symdef.svg import _num, check_colour, slot_text_tag
@@ -121,3 +121,28 @@ def corner_text(
     x = box.min.x if west else box.max.x
     y = box.min.y + cap_height(font, height) if north else box.max.y
     return TextPlacement(Point(x, y), _ANCHOR[corner[1]], turned=False)
+
+
+def text_ink_box(  # noqa: PLR0913 - one text box is these things
+    content: str,
+    point: Point,
+    height_mm: float,
+    *,
+    anchor: Anchor,
+    font: FontMetrics | None,
+    turn: bool = False,
+) -> Box:
+    """Return the box of one line of `text_tag`: its width by one cap height.
+
+    It is `corner_text` read the other way: `anchor` says which end of the text sits on `point`,
+    and the capitals stand above the baseline, so the box runs from `cap_height` above `point` to
+    it. With `turn` the text reads bottom-up (-90 about `point`): the box lies west of `point`,
+    from it up by the width for `start`, down for `end`. A one-line text only; `at` and
+    stacked lines are the caller's to place.
+    """
+    width = text_width(font, content, height_mm)
+    cap = cap_height(font, height_mm)
+    start = {"start": 0.0, "middle": -width / 2, "end": -width}[anchor]
+    if turn:
+        return Box(Point(point.x - cap, point.y - start - width), Point(point.x, point.y - start))
+    return Box(Point(point.x + start, point.y - cap), Point(point.x + start + width, point.y))

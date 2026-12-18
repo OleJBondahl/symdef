@@ -2,6 +2,11 @@
 
 What changed in the public surface of each release: a name added, removed or moved, and a type that widened. Every change to `surface.toml` has a line here. The reasons are in [the decisions](DECISIONS.md).
 
+## 0.42.0
+
+- Added: `read_ink(svg) -> Ink`, the ink of a page in symdef's written subset (`svg g text line polyline polygon circle path`; path `M` and `A`; `translate` and quarter-turn `rotate`) in sheet millimetres: segments, arcs, circles and texts. Anything outside the subset raises `InvalidValueError`. New types `Ink`, `InkArc`, `InkCircle`, `InkText` (D147).
+- Added: `text_ink_box(content, point, height_mm, *, anchor, font, turn=False) -> Box`, the box of one line of `text_tag`, the inverse of `corner_text` (D147).
+
 ## 0.41.0
 
 - Changed: `group_mm(body, at, *, classes="", ident="", data=(), title="")` and `to_fragment_mm(..., ident="", classes="", data=(), title="")` write an element `id`, `data-*` attributes and a first-child `<title>`; `text_tag(..., data=())` writes `data-*` after `class`. Every default leaves the output byte-identical to 0.40.0; an `ident` with whitespace or a data name outside `[a-z][a-z0-9-]*`, or repeated in one `data`, raises `InvalidValueError` (D146).

@@ -731,6 +731,10 @@ baseline lies `ascent` below it, or to the right of it when `turn` is set) or `"
 of the em box; with `turn` the text reads upward centred on the point). `top` and `centre` take the
 ascent from `font=`, a `FontMetrics`, and raise `InvalidValueError` without one (D117).
 
+`text_ink_box(content, point, height_mm, *, anchor, font, turn=False)` returns the `Box` one line of `text_tag` covers: its `text_width` by one cap height, with `anchor` naming the end on `point`; with `turn` the box lies west of `point` and the text reads upward. It is `corner_text` read the other way (D147).
+
+`read_ink(svg)` reads a page symdef wrote and returns an `Ink` in sheet millimetres: `segments` (lines, polylines, polygons with their closing side), `arcs` (`InkArc`: start, end, radius), `circles` and `texts` (`InkText`: point, anchor, size, string, turn). It reads `svg g text line polyline polygon circle path`, path `M` and `A`, and `translate` and quarter-turn `rotate`; anything else, such as `scale`, `use`, `rect` or a path `L`, raises `InvalidValueError`. Pair it with `text_ink_box` to find where each text lies (D147).
+
 ## Bare shapes in millimetres
 
 `group_mm(body, at, *, classes="", ident="", data=(), title="")` puts a fragment inside one `<g id="..." class="..." data-NAME="..." transform="translate(x y)">` that moves it to `at`, a point in millimetres; each of `ident`, `classes`, `data` and `title` is left out when empty. `title` becomes a `<title>` as the group's first child; `to_fragment_mm` takes `ident`, `classes`, `data` and `title` too, on its own `<g>`. An `ident` with whitespace or a data name outside `[a-z][a-z0-9-]*`, or repeated in one `data`, raises `InvalidValueError`; values and titles are escaped (D146). The body is written as given (D125).
