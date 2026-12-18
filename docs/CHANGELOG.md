@@ -4,7 +4,7 @@ What changed in the public surface of each release: a name added, removed or mov
 
 ## 0.42.0
 
-- Added: `read_ink(svg) -> Ink`, the ink of a page in symdef's written subset (`svg g text line polyline polygon circle path`; path `M` and `A`; `translate` and quarter-turn `rotate`) in sheet millimetres: segments, arcs, circles and texts. Anything outside the subset raises `InvalidValueError`. New types `Ink`, `InkArc`, `InkCircle`, `InkText` (D147).
+- Added: `read_ink(svg) -> Ink`, the ink of a page in symdef's written subset (`svg g title text line polyline polygon rect circle path`, a `title` ignored and a `rect` four segments; path `M` and `A`; `translate` and quarter-turn `rotate`) in sheet millimetres: segments, arcs, circles and texts. Anything outside the subset raises `InvalidValueError`. New types `Ink`, `InkArc`, `InkCircle`, `InkText` (D147).
 - Added: `text_ink_box(content, point, height_mm, *, anchor, font, turn=False) -> Box`, the box of one line of `text_tag`, the inverse of `corner_text` (D147).
 
 ## 0.41.0

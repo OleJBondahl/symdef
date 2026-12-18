@@ -112,7 +112,7 @@ def test_a_double_turn_of_a_text_is_refused():
         ('<g transform="scale(2)"><line x1="0" y1="0" x2="1" y2="1"/></g>', "scale"),
         ('<use href="#a"/>', "use"),
         ('<path d="M 0 0 L 1 1"/>', "L"),
-        ('<rect x="0" y="0" width="1" height="1"/>', "rect"),
+        ("<defs/>", "defs"),
         ('<g transform="rotate(45 0 0)"/>', "rotate"),
         ('<g transform="translate(1)"/>', "translate"),
         ('<path d="M 0 0 A 2 3 0 0 1 1 1"/>', "arc"),
@@ -197,3 +197,22 @@ def test_the_box_of_a_cornered_text_sits_on_that_corner_of_its_box(corner, turn)
 def test_an_anchor_outside_start_middle_end_raises():
     with pytest.raises(InvalidValueError, match="text-anchor"):
         read_ink(page('<text x="1" y="2" font-size="2" text-anchor="top">K</text>'))
+
+
+def test_a_rect_gives_four_segments_from_top_left_clockwise():
+    ink = read_ink(
+        page('<g transform="translate(1 1)"><rect x="2" y="3" width="4" height="5"/></g>')
+    )
+    tl, tr, br, bl = Point(3, 4), Point(7, 4), Point(7, 9), Point(3, 9)
+    assert ink.segments == ((tl, tr), (tr, br), (br, bl), (bl, tl))
+
+
+def test_a_title_is_skipped_and_reads_no_ink():
+    ink = read_ink(page('<g><title>K1</title><line x1="0" y1="0" x2="1" y2="0"/></g>'))
+    assert ink.segments == ((Point(0, 0), Point(1, 0)),)
+    assert (ink.texts, ink.arcs, ink.circles) == ((), (), ())
+
+
+def test_a_group_with_a_title_reads_back():
+    body = '<rect x="0" y="0" width="2" height="1"/>'
+    assert len(read_ink(page(group_mm(body, (1, 1), title="T"))).segments) == 4

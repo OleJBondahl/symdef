@@ -15,7 +15,7 @@ _TRANSLATE = re.compile(rf"translate\({_NUMBER} {_NUMBER}\)")
 _ROTATE = re.compile(rf"rotate\({_NUMBER} {_NUMBER} {_NUMBER}\)")
 _QUARTERS = {-90: 1, 180: 2, -180: 2, 90: 3}
 _ANCHORS = ("start", "middle", "end")
-_DRAWN = ("line", "polyline", "polygon", "circle", "path", "text")
+_DRAWN = ("line", "polyline", "polygon", "rect", "circle", "path", "text")
 _START_TOKENS = 3
 _ARC_TOKENS = 8
 
@@ -135,17 +135,25 @@ def _text(node: ET.Element, at: _Move) -> InkText:
     return InkText(at.point(x, y), anchor, size, node.text or "", at.quarters == 1)
 
 
+def _outline(name: str, node: ET.Element, at: _Move) -> list[Point]:
+    """Return the points of a polyline, polygon or rect; all but a polyline close on the first."""
+    if name == "rect":
+        x, y, w, h = _floats(node, "x", "y", "width", "height")
+        corners = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+    else:
+        corners = [tuple(map(float, p.split(","))) for p in (node.get("points") or "").split()]
+    points = [at.point(cx, cy) for cx, cy in corners]
+    return points + points[:1] if name != "polyline" else points
+
+
 def _drawn(name: str, node: ET.Element, at: _Move) -> list[_Item]:
     """Return what one element draws, in the sheet's frame."""
     match name:
         case "line":
             x1, y1, x2, y2 = _floats(node, "x1", "y1", "x2", "y2")
             return [(at.point(x1, y1), at.point(x2, y2))]
-        case "polyline" | "polygon":
-            pairs = [tuple(map(float, p.split(","))) for p in (node.get("points") or "").split()]
-            points = [at.point(x, y) for x, y in pairs]
-            ring = points + points[:1] if name == "polygon" else points
-            return list(pairwise(ring))
+        case "polyline" | "polygon" | "rect":
+            return list(pairwise(_outline(name, node, at)))
         case "circle":
             cx, cy, r = _floats(node, "cx", "cy", "r")
             return [InkCircle(at.point(cx, cy), r)]
@@ -158,8 +166,9 @@ def _drawn(name: str, node: ET.Element, at: _Move) -> list[_Item]:
 
 def _walk(node: ET.Element, outer: _Move) -> Iterator[_Item]:
     name = node.tag.rpartition("}")[2]
-    if name not in ("svg", "g", *_DRAWN):
-        msg = f"read_ink: element <{name}> is outside the subset of svg g {' '.join(_DRAWN)}"
+    if name not in ("svg", "g", "title", *_DRAWN):
+        names = " ".join(("svg", "g", "title", *_DRAWN))
+        msg = f"read_ink: element <{name}> is outside the subset of {names}"
         raise InvalidValueError(msg)
     at = outer.inside(_move(node.get("transform")))
     yield from _drawn(name, node, at)
@@ -170,13 +179,14 @@ def _walk(node: ET.Element, outer: _Move) -> Iterator[_Item]:
 def read_ink(svg: str) -> Ink:
     """Return the ink of `svg`, a page in the subset symdef writes, in the sheet's millimetres.
 
-    The elements are `svg`, `g`, `text`, `line`, `polyline`, `polygon`, `circle` and `path`; a
-    path holds `M` and `A` only; a transform is one `translate(x y)` or one `rotate(a cx cy)` of a
-    quarter turn. Anything else raises `InvalidValueError`, so a change in what symdef writes
-    cannot pass unseen. A polygon adds its closing segment; a text keeps its own anchor, size and
-    string, and `turn` when it is rotated -90 in all. Nothing is measured: `text_ink_box` gives a
-    text's box. Raises `InvalidValueError` for text that is not XML, a root that is not `svg`,
-    and anything outside the subset.
+    The elements are `svg`, `g`, `title` (ignored), `text`, `line`, `polyline`, `polygon`, `rect`,
+    `circle` and `path`; a path holds `M` and `A` only; a transform is one `translate(x y)` or one
+    `rotate(a cx cy)` of a quarter turn. Anything else raises `InvalidValueError`, so a change in
+    what symdef writes cannot pass unseen. A polygon adds its closing segment; a rect is four
+    segments, top-left, top-right, bottom-right, bottom-left and back; a text keeps its own
+    anchor, size and string, and `turn` when it is rotated -90 in all. Nothing is
+    measured: `text_ink_box` gives a text's box. Raises `InvalidValueError` for text that is not
+    XML, a root that is not `svg`, and anything outside the subset.
     """
     try:
         root = ET.fromstring(svg)  # noqa: S314 - symdef's own output, read as a string
