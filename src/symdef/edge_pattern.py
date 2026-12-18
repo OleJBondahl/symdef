@@ -7,7 +7,7 @@ from itertools import pairwise
 from symdef.boxes import body_box
 from symdef.errors import InvalidValueError
 from symdef.geometry import Direction, Element, Point, bound_port
-from symdef.model import Port, Slot, Symbol
+from symdef.model import Port, Slot, Symbol, follower_after
 from symdef.orient import map_element
 from symdef.repeat import MAX_REPEAT, checked_port_format, pole_port
 from symdef.units import DEFAULT_GRID, Grid, from_divisions
@@ -135,10 +135,14 @@ def _expand_leads(
     axis: str,
     shifts: list[tuple[int, float]],
     port_format: str,
-) -> tuple[Element, ...]:
-    """Return the elements with the lead bound to `port_id` replaced by one moved copy per shift."""
+) -> tuple[list[Element], list[int]]:
+    """Return the elements with the lead bound to `port_id` replaced by one moved copy per shift.
+
+    The second list holds, for each returned element, the index of the element it came from.
+    """
     out: list[Element] = []
-    for element in elements:
+    origin: list[int] = []
+    for index, element in enumerate(elements):
         if bound_port(element) == port_id:
             out += [
                 replace(
@@ -147,9 +151,11 @@ def _expand_leads(
                 )
                 for k, d in shifts
             ]
+            origin += [index] * len(shifts)
         else:
             out.append(element)
-    return tuple(out)
+            origin.append(index)
+    return out, origin
 
 
 def _copy_slot(slot: Slot, k: int, axis: str, delta: float, fmt: str) -> Slot:
@@ -221,6 +227,7 @@ def pattern_ports(  # noqa: PLR0913 - the ruled signature: symbol, edge, n, grid
     _check_clash(symbol, axis, port, copies, from_divisions(grid, grid.wire_pitch))
     shifts = [(k, c - first) for k, c in enumerate(coords, 1)]
     marking = _MARKING + port.id
+    elements, origin = _expand_leads(symbol.elements, port.id, axis, shifts, port_format)
     return replace(
         symbol,
         ports=_expand(
@@ -229,7 +236,8 @@ def pattern_ports(  # noqa: PLR0913 - the ruled signature: symbol, edge, n, grid
             lambda p, k, d: _copy_port(p, k, axis, d, port_format),
             shifts,
         ),
-        elements=_expand_leads(symbol.elements, port.id, axis, shifts, port_format),
+        elements=tuple(elements),
+        follower=follower_after(symbol, origin),
         slots=_expand(
             symbol.slots,
             lambda s: s.id == marking,

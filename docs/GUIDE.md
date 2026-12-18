@@ -34,6 +34,24 @@ spec was silent, the choice is a numbered entry in [DECISIONS.md](DECISIONS.md) 
   In a part file the data op is `repeat = 3`; it takes the format from the library-wide top-level
   key `port_format = "{k}.{port}"` of `library.toml` (D123), which `Library.port_format` carries (and the bundle with it) for every caller of `repeat`, `table`, `fitted_table`, `pattern_ports` and `pole_port`, and a library that uses `repeat`
   without the key fails to load, the message naming the key. Spec section 7.
+- **Follower.** A device with one operating element draws that element once and the switching
+  contact on every pole. A composite sets `follower = "contact"`, the `as` id of the part that is
+  one pole; the build resolves it to `Symbol.follower`, the indices of that part's elements.
+  `repeat` then draws pole 1 whole and each later pole with those elements only; ports, nodes,
+  paths and marking slots repeat as before, and the result has no follower. A `link` anchor
+  still draws the dash from pole 1 to the last pole. A part's own follower is not inherited,
+  and `table` and `repeat` results have none (D148).
+
+  ```toml
+  parts = [
+    { as = "contact",  use = "make-contact" },
+    { as = "actuator", use = "operated-by-pushing", attach = "link", to = "contact.link", length = 2, via = "mechanical_link" },
+  ]
+  follower = "contact"
+  ```
+
+  `repeat(push_button, 3, port_format="{k}.{port}")` then holds one actuator and three contacts.
+  Declare a `pole_pitch` wide enough for the whole symbol, as for any repeat.
 
 Units are modules (1 M = `DEFAULT_MODULE_MM`, 2.5 mm) on a drawing grid of `GRID_DIVISION` (0.125) M,
 which `[grid]` in `library.toml` may change (see Measuring text and the grid); wires run on a 1 M grid. The wiring contract is linted in all 8 orientations (`Orientation`).

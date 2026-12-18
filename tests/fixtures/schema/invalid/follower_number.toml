@@ -1,0 +1,19 @@
+# violates: /follower
+schema = 1
+name = "Fixture"
+kind = "symbol"
+status = "unverified"
+reference = { standard = "Example set", number = "sym-a" }
+
+ports = [
+  { id = "in", at = [0, -2], dir = "N" },
+  { id = "out", at = [0, 2], dir = "S" },
+]
+
+elements = [
+  { line = [[0, -2], [0, 2]] },
+]
+
+follower = 3
+
+[slots]

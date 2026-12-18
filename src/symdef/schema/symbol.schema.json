@@ -53,6 +53,13 @@
     "stretch": { "type": "array", "items": { "$ref": "#/$defs/stretch" } },
     "body": { "$ref": "#/$defs/declared_box" },
     "keepout": { "$ref": "#/$defs/declared_box" },
+    "follower": {
+      "description": "A part id in a composite file, element indices in the resolved form.",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/integer" }, { "minimum": 0 }] } }
+      ]
+    },
     "body_box": { "$ref": "#/$defs/box" },
     "keepout_box": { "$ref": "#/$defs/box" }
   },

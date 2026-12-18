@@ -135,6 +135,14 @@ def _integer(value: object, location: str) -> list[Finding]:
     return []
 
 
+def _index(value: object, location: str) -> list[Finding]:
+    """Check for a whole number from 0 up."""
+    found = _integer(value, location)
+    if not found and value < 0:  # ty: ignore[unsupported-operator] - _integer proved a number
+        return [_finding(location, "must be 0 or more")]
+    return found
+
+
 def _positive(value: object, location: str) -> list[Finding]:
     """Check for a number within the limit that is above zero."""
     found = _number(value, location)
@@ -366,6 +374,13 @@ def _slot(value: object, location: str) -> list[Finding]:
     return [] if isinstance(value, str) else _SLOT(value, location)
 
 
+def _follower(value: object, location: str) -> list[Finding]:
+    """Check a part id (a composite file) or an array of element indices (the resolved form)."""
+    if isinstance(value, str):
+        return []
+    return _array(_index)(value, location)
+
+
 _FILE = _table(
     {
         "schema": _schema_version,
@@ -385,6 +400,7 @@ _FILE = _table(
         "stretch": _array(_STRETCH),
         "body": _DECLARED_BOX,
         "keepout": _DECLARED_BOX,
+        "follower": _follower,
         "body_box": _BOX,
         "keepout_box": _BOX,
     },
@@ -578,6 +594,9 @@ def symbol_from_data(data: Mapping[str, Any]) -> Symbol:
         ),
         body=_declared_box(data.get("body")),
         keepout=_declared_box(data.get("keepout")),
+        follower=tuple(int(i) for i in data["follower"])
+        if isinstance(data.get("follower"), list)
+        else None,
     )
 
 
@@ -602,6 +621,14 @@ def _bundle_symbol(value: object, location: str) -> list[Finding]:
         return found
     if "parts" in value:
         found.append(_finding(_child(location, "parts"), "a bundle symbol has no parts"))
+    follower = value.get("follower")
+    count = len(value["elements"]) if isinstance(value.get("elements"), list) else 0
+    if isinstance(follower, str) or (
+        isinstance(follower, list) and any(_is_integer(i) and i >= count for i in follower)
+    ):
+        found.append(
+            _finding(_child(location, "follower"), "must be indices of the symbol's elements")
+        )
     if "ports" in value and not isinstance(value["ports"], list):
         found.append(_finding(_child(location, "ports"), "must be an array in a bundle"))
     slots = value.get("slots")

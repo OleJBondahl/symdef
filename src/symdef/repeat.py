@@ -94,6 +94,13 @@ def pole_parts(
     )
 
 
+def _drawn(pole: Symbol, k: int) -> tuple[Element, ...]:
+    """Return the elements pole `k` draws: all of pole 1, the followed ones after it."""
+    if k == 1 or pole.follower is None:
+        return pole.elements
+    return tuple(pole.elements[i] for i in pole.follower)
+
+
 def repeat(symbol: Symbol, n: int, *, port_format: str) -> Symbol:
     """Return `n` copies of a symbol placed along +x, as an ordinary symbol.
 
@@ -106,7 +113,8 @@ def repeat(symbol: Symbol, n: int, *, port_format: str) -> Symbol:
     Only pole 1's path keeps `through`; a symbol with no through path repeats just the same, its
     poles all without one (D106). Pole 1's anchors become the result's anchors, and if one
     is `link` and `n > 1` a dashed line joins pole 1's `link` to pole n's. `pole_pitch` becomes
-    `n * pitch`; everything else is carried over.
+    `n * pitch`; everything else is carried over. A symbol with a `follower` draws only the elements
+    it names on poles 2 to n, so an operating element appears once (D148); the result has none.
 
     Args:
         symbol: A symbol in base orientation.
@@ -137,7 +145,7 @@ def repeat(symbol: Symbol, n: int, *, port_format: str) -> Symbol:
         elements=tuple(
             e
             for k, pole in enumerate(poles, start=1)
-            for e in pole_elements(pole.elements, k, port_format)
+            for e in pole_elements(_drawn(pole, k), k, port_format)
         )
         + dashes,
         ports=tuple(p for ports, _, _ in parts for p in ports),
@@ -152,4 +160,5 @@ def repeat(symbol: Symbol, n: int, *, port_format: str) -> Symbol:
         pole_pitch=n * pitch,
         body=declared_union(p.body for p in poles),
         keepout=declared_union(p.keepout for p in poles),
+        follower=None,
     )

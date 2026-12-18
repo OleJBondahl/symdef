@@ -62,6 +62,12 @@ def _form_findings(data: Mapping[str, Any]) -> tuple[Finding, ...]:
     """
     ports = data.get("ports")
     if "parts" in data:
+        if isinstance(data.get("follower"), list):
+            return (
+                rule_finding(
+                    "schema", "a file with parts names its follower by a part id", "/follower"
+                ),
+            )
         if isinstance(ports, list):
             return (
                 rule_finding(
@@ -70,6 +76,8 @@ def _form_findings(data: Mapping[str, Any]) -> tuple[Finding, ...]:
             )
         return ()
     found = []
+    if isinstance(data.get("follower"), str):
+        found.append(rule_finding("schema", "a follower id needs parts to refer to", "/follower"))
     if isinstance(ports, dict):
         found.append(
             rule_finding(
@@ -217,15 +225,17 @@ def _namespace_leads(elements: tuple[Element, ...], name: str) -> tuple[Element,
 
 def _place_parts(
     parts: list[Mapping[str, Any]], bases: Mapping[str, Symbol], port_format: str
-) -> tuple[dict[str, Symbol], tuple[Element, ...], tuple[Finding, ...]]:
+) -> tuple[dict[str, Symbol], tuple[Element, ...], dict[str, range], tuple[Finding, ...]]:
     """Place every part in file order.
 
     Returns the placed parts by local id, the elements of all parts (a part's link line before
-    the part's own elements, a bound lead's `port` namespaced `<part>.`), and the findings. A part
+    the part's own elements, a bound lead's `port` namespaced `<part>.`), the range each part's own
+    elements take in them, and the findings. A part
     that fails to place is left out and its id is remembered, so a later part that targets it adds
     no finding of its own.
     """
     placed: dict[str, Symbol] = {}
+    spans: dict[str, range] = {}
     failed: set[str] = set()
     elements: list[Element] = []
     found: list[Finding] = []
@@ -248,7 +258,8 @@ def _place_parts(
         else:
             placed[name] = moved
             elements += (*link, *_namespace_leads(moved.elements, name))
-    return placed, tuple(elements), tuple(found)
+            spans[name] = range(len(elements) - len(moved.elements), len(elements))
+    return placed, tuple(elements), spans, tuple(found)
 
 
 def _export_ports(
@@ -407,7 +418,9 @@ def _compose(
     Kind, status, reference, name, anchors, `pole_pitch` and `lint_allow` are the composite's
     own, read by `symbol_from_data`, which skips the rename map and slot references read here.
     """
-    placed, elements, found = _place_parts(data["parts"], bases, port_format)
+    placed, elements, spans, found = _place_parts(data["parts"], bases, port_format)
+    if not found and (name := data.get("follower")) is not None and name not in spans:
+        found = (rule_finding("schema", f"follower {quote(name)} is not a part", "/follower"),)
     if found:
         return None, found
     own = symbol_from_data(data)
@@ -427,6 +440,7 @@ def _compose(
             nodes=nodes,
             paths=_inherit_paths(placed, exported, nodes, own.paths),
             slots=slots,
+            follower=tuple(spans[data["follower"]]) if "follower" in data else None,
         ),
         (),
     )

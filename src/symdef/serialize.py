@@ -155,8 +155,9 @@ def symbol_to_data(symbol: Symbol) -> dict[str, Any]:
     Ports, nodes, paths, anchors, elements and slots are always written, empty when the symbol has
     none; `nodes` lists every node, the single-port ones included (`nodes_of`); slots are a table
     keyed by slot id, in id order. `edition`, `form`, `pole_pitch` and a non-empty `lint_allow`
-    or `stretch` appear only when set, as do the declared `body` and `keepout`. `body_box` and
-    `keepout_box` are computed in base orientation; a declared box is what they give.
+    or `stretch` appear only when set, as do the declared `body` and `keepout`
+    and `follower` (element indices). `body_box` and `keepout_box` are computed in base
+    orientation; a declared box is what they give.
 
     Args:
         symbol: A flattened symbol in base orientation.
@@ -209,6 +210,8 @@ def symbol_to_data(symbol: Symbol) -> dict[str, Any]:
         data["body"] = _declared(symbol.body)
     if symbol.keepout is not None:
         data["keepout"] = _declared(symbol.keepout)
+    if symbol.follower is not None:
+        data["follower"] = list(symbol.follower)
     return data
 
 

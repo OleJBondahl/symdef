@@ -212,6 +212,8 @@ class Symbol:
         lint_allow: Lint exemptions the symbol claims.
         body: A declared body box in module units, or None for the element extent (D98).
         keepout: A declared keep-out box in module units, or None for the body and slot boxes.
+        follower: The indices into `elements` that `repeat` draws on every pole after the first, or
+            None for the whole symbol on every pole (D148).
     """
 
     name: str
@@ -229,6 +231,7 @@ class Symbol:
     stretch: tuple[Stretch, ...] = ()
     body: Box | None = None
     keepout: Box | None = None
+    follower: tuple[int, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -403,3 +406,13 @@ def nodes_of(symbol: Symbol) -> tuple[Node, ...]:
     listed = {port_id for node in symbol.nodes for port_id in node.ports}
     alone = tuple(Node((port.id,)) for port in symbol.ports if port.id not in listed)
     return (*symbol.nodes, *alone)
+
+
+def follower_after(symbol: Symbol, origin: Sequence[int]) -> tuple[int, ...] | None:
+    """Return the follower indices for new elements; `origin[i]` is the old index of new element i.
+
+    An element that came from a followed one is followed; None stays None.
+    """
+    if symbol.follower is None:
+        return None
+    return tuple(i for i, old in enumerate(origin) if old in symbol.follower)

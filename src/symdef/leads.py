@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from symdef.errors import UnknownNameError
 from symdef.geometry import bound_port
-from symdef.model import Slot, Symbol
+from symdef.model import Slot, Symbol, follower_after
 
 _MARKING = "marking."
 
@@ -27,8 +27,12 @@ def leads(symbol: Symbol, ports: Iterable[str]) -> Symbol:
             f"{name!r} is not a port of the symbol; its ports are {sorted(known)}; list only those"
         )
         raise UnknownNameError(msg)
-    kept = tuple(e for e in symbol.elements if bound_port(e) in (None, *wired))
-    return replace(symbol, elements=kept)
+    origin = [i for i, e in enumerate(symbol.elements) if bound_port(e) in (None, *wired)]
+    return replace(
+        symbol,
+        elements=tuple(symbol.elements[i] for i in origin),
+        follower=follower_after(symbol, origin),
+    )
 
 
 def _marking_of(slot: Slot) -> str | None:

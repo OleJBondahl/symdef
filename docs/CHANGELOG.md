@@ -6,6 +6,7 @@ What changed in the public surface of each release: a name added, removed or mov
 
 - Added: `read_ink(svg) -> Ink`, the ink of a page in symdef's written subset (`svg g title text line polyline polygon rect circle path`, a `title` ignored and a `rect` four segments; path `M` and `A`; `translate` and quarter-turn `rotate`) in sheet millimetres: segments, arcs, circles and texts. Anything outside the subset raises `InvalidValueError`. New types `Ink`, `InkArc`, `InkCircle`, `InkText` (D147).
 - Added: `text_ink_box(content, point, height_mm, *, anchor, font, turn=False) -> Box`, the box of one line of `text_tag`, the inverse of `corner_text` (D147).
+- Added: composite key `follower` and last `Symbol` field `follower: tuple[int, ...] | None`, the indices of the elements `repeat` draws on poles 2 to n; `repeat` and `table` results have none, `leads`, `only_ports` and `pattern_ports` renumber it, and the resolved JSON gains an optional `follower` array. Without one every output is byte-identical to 0.41.0 (D148).
 
 ## 0.41.0
 

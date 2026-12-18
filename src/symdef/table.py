@@ -184,4 +184,5 @@ def table(  # noqa: PLR0913 - the ruled signature: row, n, axis, head and the ke
         keepout=declared_union(
             (*(() if head is None else (head.keepout,)), *(r.keepout for r in rows))
         ),
+        follower=None,
     )
