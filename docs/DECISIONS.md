@@ -1891,6 +1891,6 @@ Cost if wrong: additive key and field, minor 0.42.0. A symbol built by position 
 
 ## D149: a measured text carries `textLength`
 
-Decided: no new name. `text_tag` given a `font`, and `to_fragment_mm` given a `library` (its slot texts), write `textLength` and `lengthAdjust="spacingAndGlyphs"` as the last attributes of each line's `<text>`, from the one tag writer both use. The length is `text_width` of the line at the written font size, in the bold table for a bold text. A call without a font writes neither, and a symbol's own fixed text is unchanged: it is short and centred.
+Decided: no new name. `text_tag` given a `font`, and `to_fragment_mm` given a `library` (its slot texts), write `textLength` and `lengthAdjust="spacingAndGlyphs"` as the last attributes of each line's `<text>`, from the one tag writer both use. The length is `text_width` of the line at the written font size, in the bold table for a bold text. A measured line that starts or ends with a space, or holds two in a row, also carries `xml:space="preserve"`, so the spaces `text_width` counts are drawn. A call without a font writes neither, and a symbol's own fixed text is unchanged: it is short and centred.
 Why: a viewer that lacks the font draws another face at another width, so text runs past the room measured for it. Without a font the only width is the 0.6 em guess, which would bend the glyphs.
-Cost if wrong: two attributes, minor 0.43.0. SVG collapses runs of spaces unless told not to, while `text_width` counts each one, so such a line is stretched to the counted width.
+Cost if wrong: two attributes, minor 0.43.0.

@@ -445,8 +445,8 @@ def slot_text_tag(  # noqa: PLR0913 - one slot text tag is these things
 
     `family` is the finished `font-family` attribute value, quotes included. `bold` adds
     `font-weight="bold"` (D100); `classes` adds a leading `class` (D117); `data` adds `data-*`
-    after it (D146); `font` adds `textLength` and `lengthAdjust` last (D149); `text_tag` shares
-    this code.
+    after it (D146); `font` adds `textLength` and `lengthAdjust` last (D149), and
+    `xml:space="preserve"` where SVG would collapse spaces; `text_tag` shares this code.
     """
     x, y = at
     cls = (f" class={quoteattr(classes)}" if classes else "") + data_attrs(data)
@@ -456,7 +456,9 @@ def slot_text_tag(  # noqa: PLR0913 - one slot text tag is these things
     if font is not None:
         face = Weight.THICK if bold else Weight.NORMAL
         width = _num(text_width(font, content, float(size), face))
-        measured = f' textLength="{width}" lengthAdjust="spacingAndGlyphs"'
+        if content != content.strip(" ") or "  " in content:
+            measured = ' xml:space="preserve"'
+        measured += f' textLength="{width}" lengthAdjust="spacingAndGlyphs"'
     return (
         f'<text{cls} x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" '
         f'fill="{fill}" stroke="none" font-family={family}{weight}{rotate}{measured}>'

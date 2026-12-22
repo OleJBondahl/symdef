@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import symdef
-from symdef import Point, Weight, text_tag, text_width, to_fragment_mm
+from symdef import Point, Weight, read_ink, text_tag, text_width, to_fragment_mm
 
 LIB = symdef.load_library(Path(__file__).parent.parent / "docs" / "tutorial-set")
 SYM = next(s for s in LIB.symbols.values() if s.slots)
@@ -30,3 +30,16 @@ def test_textlength_is_the_measured_width_only_with_a_font():
         assert float(length) == round(text_width(LIB.font, line, 2, weight), 4)
     plain = to_fragment_mm(SYM, cap_ratio=0.7, texts=TEXTS, **MM)
     assert "textLength" not in plain + text_tag("W1", Point(1, 2), 2, **bold)
+
+
+def test_a_measured_line_keeps_the_spaces_svg_would_collapse():
+    lines = " a\nb \nc  d\ne f"
+    out = text_tag(lines, Point(1, 2), 2, anchor="start", font_family="A", font=LIB.font)
+    assert [' xml:space="preserve" textLength' in t for t in out.split("</text>")[:-1]] == [
+        1,
+        1,
+        1,
+        0,
+    ]
+    ink = read_ink(f'<svg xmlns="http://www.w3.org/2000/svg">{out}</svg>')
+    assert [t.string for t in ink.texts] == lines.split("\n")
