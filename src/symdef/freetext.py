@@ -64,7 +64,9 @@ def text_tag(  # noqa: PLR0913 - one free text tag is these things
     the top of the em box, so the baseline lies `ascent` below it (right of it when turned).
     `centre` is the middle of the em box, so the baseline lies `ascent - height_mm / 2` below
     it; with `turn` the text then reads upward centred on `point`. `top` and `centre` take
-    `ascent` from `font`. Raises `InvalidValueError` for a bad colour, an `at` that is not one of
+    `ascent` from `font`. With a `font` each tag carries `textLength`, the line's `text_width`,
+    so every viewer draws the measured width (D149). Raises `InvalidValueError` for a bad colour,
+    an `at` that is not one of
     the three, and `top` or `centre` with no `font`.
     """
     check_colour("tint", tint)
@@ -90,6 +92,7 @@ def text_tag(  # noqa: PLR0913 - one free text tag is these things
                 bold=weight is Weight.THICK,
                 classes=classes,
                 data=data,
+                font=font,
             )
         )
     return "".join(tags)

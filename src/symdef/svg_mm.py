@@ -5,6 +5,7 @@ from typing import NamedTuple
 from xml.sax.saxutils import quoteattr
 
 from symdef.errors import InvalidValueError, UnknownNameError
+from symdef.font import FontMetrics
 from symdef.geometry import (
     Arc,
     Circle,
@@ -51,6 +52,7 @@ class _Mm(NamedTuple):
     font: float
     cap_ratio: float
     muted: str | None
+    metrics: FontMetrics | None
 
     def xy(self, p: Point) -> tuple[str, str]:
         """Return a point as two millimetre numbers."""
@@ -168,6 +170,7 @@ def _slot_texts(mm: _Mm, symbol: Symbol, texts: Mapping[str, str] | None) -> lis
                     family=quoteattr(mm.family),
                     content=line,
                     turn=slot.turn,
+                    font=mm.metrics,
                 )
                 tags.append(tag)
     return tags
@@ -257,10 +260,12 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
             on it for N and one capital below it for S). A turned slot (`turn`) reads bottom-up:
             N starts at the slot point, S ends there, E and W centre the text on it, and the text
             element carries `rotate(-90)` about its baseline point. It is never measured, shrunk
-            or wrapped.
+            or wrapped. With a `library` each tag carries `textLength`, the line's `text_width`
+            in the library's font, so every viewer draws the measured width (D149).
         required_slots: The slots the symbol must have a string for, as in `to_fragment`.
         library: The library whose `lines` and `dash` give each size the caller leaves None, so
-            one call to `Library.with_settings` changes every width and dash drawn here.
+            one call to `Library.with_settings` changes every width and dash drawn here. Its font
+            measures the `texts`.
         ident: The group's `id`, written first; empty leaves it out (D146).
         classes: The group's `class`, written after the `id`; empty leaves it out (D146).
         data: `(name, value)` pairs written as `data-NAME="value"` after the `class`, in order; the
@@ -298,6 +303,7 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
         font_mm,
         cap_ratio,
         muted,
+        None if library is None else library.font,
     )
     lines = [
         group_open(muted, id_attr(ident) + class_attr(classes) + data_attrs(data)),
