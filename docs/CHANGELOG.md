@@ -4,7 +4,7 @@ What changed in the public surface of each release: a name added, removed or mov
 
 ## 0.43.0
 
-- Changed: `text_tag(..., font=)` and the slot texts of `to_fragment_mm(..., library=)` carry `textLength` and `lengthAdjust="spacingAndGlyphs"`, the measured width; output without a font is unchanged (D149).
+- Changed: `text_tag(..., font=)` and the slot texts of `to_fragment_mm(..., library=)` carry `textLength` and `lengthAdjust="spacingAndGlyphs"`, the measured width; measured lines with edge or double spaces keep them (`xml:space="preserve"`); output without a font is unchanged (D149).
 
 ## 0.42.0
 
