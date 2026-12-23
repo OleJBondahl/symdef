@@ -2,6 +2,11 @@
 
 What changed in the public surface of each release: a name added, removed or moved, and a type that widened. Every change to `surface.toml` has a line here. The reasons are in [the decisions](DECISIONS.md).
 
+## 0.44.0
+
+- Added: `to_fragment_mm(..., font_weight=Weight.NORMAL)`: `Weight.THICK` draws the slot texts bold and measures them with the bold face (D150).
+- Removed (breaking): `bold_layer`; it drew text bold that was measured with the regular face. Pass `font_weight` to `to_fragment_mm`, or `weight` to `text_tag` (D150).
+
 ## 0.43.0
 
 - Changed: `text_tag(..., font=)` and the slot texts of `to_fragment_mm(..., library=)` carry `textLength` and `lengthAdjust="spacingAndGlyphs"`, the measured width; measured lines with edge or double spaces keep them (`xml:space="preserve"`); output without a font is unchanged (D149).

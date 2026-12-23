@@ -1893,3 +1893,9 @@ Cost if wrong: additive key and field, minor 0.42.0. A symbol built by position 
 Decided: no new name. `text_tag` given a `font`, and `to_fragment_mm` given a `library` (its slot texts), write `textLength` and `lengthAdjust="spacingAndGlyphs"` as the last attributes of each line's `<text>`, from the one tag writer both use. The length is `text_width` of the line at the written font size, in the bold table for a bold text. A measured line that starts or ends with a space, or holds two in a row, also carries `xml:space="preserve"`, so the spaces `text_width` counts are drawn. A call without a font writes neither, and a symbol's own fixed text is unchanged: it is short and centred.
 Why: a viewer that lacks the font draws another face at another width, so text runs past the room measured for it. Without a font the only width is the 0.6 em guess, which would bend the glyphs.
 Cost if wrong: two attributes, minor 0.43.0.
+
+## D150: the weight of slot text is an argument of `to_fragment_mm`, and `bold_layer` is removed
+
+Decided: `to_fragment_mm(..., font_weight=Weight.NORMAL)`; `Weight.THICK` writes `font-weight="bold"` on the slot texts and measures their `textLength` with the bold face, so the drawn text and its measure cannot differ. `bold_layer` is removed: it made a fragment bold from outside, after its texts had been measured regular, and a viewer then squeezed the bold glyphs into the regular width. Supersedes D122's `bold_layer`.
+
+Cost if wrong: a caller that bolds other markup writes the `<g>` itself.

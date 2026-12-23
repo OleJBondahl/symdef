@@ -1,11 +1,6 @@
-"""A sheet as one SVG document: the page wrapper and a bold layer (D122)."""
+"""A sheet as one SVG document: the page wrapper (D122)."""
 
 from symdef.svg import _num
-
-
-def bold_layer(fragment: str) -> str:
-    """Return `fragment` inside one group whose text is drawn bold."""
-    return f'<g font-weight="bold">{fragment}</g>'
 
 
 def sheet_svg(width_mm: float, height_mm: float, body: str, *, margin_mm: float) -> str:

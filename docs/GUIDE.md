@@ -752,6 +752,8 @@ ascent from `font=`, a `FontMetrics`, and raise `InvalidValueError` without one 
 With a font, `text_tag(..., font=)` and the slot texts of `to_fragment_mm(..., library=)` carry
 `textLength`, the line's `text_width`, and `lengthAdjust="spacingAndGlyphs"`, so a viewer that
 lacks the font still draws the measured width. A text drawn without a font carries neither (D149).
+`to_fragment_mm(..., font_weight=Weight.THICK)` draws the slot texts bold and measures them with the
+bold face (D150).
 
 `text_ink_box(content, point, height_mm, *, anchor, font, turn=False)` returns the `Box` one line of `text_tag` covers: its `text_width` by one cap height, with `anchor` naming the end on `point`; with `turn` the box lies west of `point` and the text reads upward. It is `corner_text` read the other way (D147).
 
@@ -775,8 +777,7 @@ is printed with at most four decimals (half-even), by symdef alone (D117, D118).
 `sheet_svg(width_mm, height_mm, body, *, margin_mm)` wraps `body`, drawn in millimetres, in the
 `<svg>` root of a page `width_mm` by `height_mm`. A margin `m` widens the page by `m` on every side
 (the viewBox starts at `-m -m`); a margin of 0 is the plain page. `margin_mm` is required: symdef
-holds no margin default. `bold_layer(fragment)` puts a fragment in one `<g font-weight="bold">`
-(D122). `sheet_svg` writes its numbers as the shapes do, a whole number of mm without `.0` (D141).
+holds no margin default (D122). `sheet_svg` writes its numbers as the shapes do, a whole number of mm without `.0` (D141).
 
 ```python
 import xml.etree.ElementTree as ET

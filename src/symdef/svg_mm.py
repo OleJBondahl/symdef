@@ -53,6 +53,7 @@ class _Mm(NamedTuple):
     cap_ratio: float
     muted: str | None
     metrics: FontMetrics | None
+    bold: bool
 
     def xy(self, p: Point) -> tuple[str, str]:
         """Return a point as two millimetre numbers."""
@@ -171,6 +172,7 @@ def _slot_texts(mm: _Mm, symbol: Symbol, texts: Mapping[str, str] | None) -> lis
                     content=line,
                     turn=slot.turn,
                     font=mm.metrics,
+                    bold=mm.bold,
                 )
                 tags.append(tag)
     return tags
@@ -214,6 +216,7 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
     dash_dot_mm: tuple[float, float, float, float] | None = None,
     font_family: str,
     font_mm: float,
+    font_weight: Weight = Weight.NORMAL,
     cap_ratio: float | None = None,
     tint: str | None = None,
     muted: str | None = None,
@@ -246,6 +249,7 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
             `library.dash["dash_dot"]`, and is then an error if a dash-dot element is drawn.
         font_family: CSS font family of the text, escaped here for the attribute.
         font_mm: Font size in mm of every text element.
+        font_weight: Weight of the `texts`; `Weight.THICK` draws and measures them bold.
         cap_ratio: Capital height as a fraction of the font size; the baseline sits half of it
             below the text position. None takes the library font's `cap_height / units_per_em`.
         tint: Fill colour of the tinted closed polylines: `#rgb`, `#rrggbb` or a colour name.
@@ -304,6 +308,7 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
         cap_ratio,
         muted,
         None if library is None else library.font,
+        font_weight is Weight.THICK,
     )
     lines = [
         group_open(muted, id_attr(ident) + class_attr(classes) + data_attrs(data)),
