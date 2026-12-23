@@ -1899,3 +1899,9 @@ Cost if wrong: two attributes, minor 0.43.0.
 Decided: `to_fragment_mm(..., font_weight=Weight.NORMAL)`; `Weight.THICK` writes `font-weight="bold"` on the slot texts and measures their `textLength` with the bold face, so the drawn text and its measure cannot differ. `bold_layer` is removed: it made a fragment bold from outside, after its texts had been measured regular, and a viewer then squeezed the bold glyphs into the regular width. Supersedes D122's `bold_layer`.
 
 Cost if wrong: a caller that bolds other markup writes the `<g>` itself.
+
+## D151: `read_ink` keeps the classed groups
+
+Decided: `Ink` gains `groups: tuple[InkGroup, ...]`, one per `<g>` with a non-empty `class`, in the order the groups open. `InkGroup(ident, classes, data, ink)` holds the `id` (empty when absent), the `class` string, the `data-*` pairs without the prefix, all three spelled as `group_mm` takes them (D146), and the group's own ink as an `Ink` with no groups, in the sheet's millimetres. Ink belongs to its nearest enclosing classed group; a group without a class is passed through. The four flat fields keep every item in the same order. One walk; no filter argument.
+Why: a caller that checks a page needs to know which object drew each mark.
+Cost if wrong: an additive field and name, minor 0.45.0. A group holding its subgroups' ink too would be a change of meaning.

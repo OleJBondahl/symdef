@@ -2,6 +2,10 @@
 
 What changed in the public surface of each release: a name added, removed or moved, and a type that widened. Every change to `surface.toml` has a line here. The reasons are in [the decisions](DECISIONS.md).
 
+## 0.45.0
+
+- Added: `Ink.groups`, one `InkGroup(ident, classes, data, ink)` per `<g>` with a class, in document order; ink belongs to the nearest such group. The other fields are unchanged. New type `InkGroup` (D151).
+
 ## 0.44.0
 
 - Added: `to_fragment_mm(..., font_weight=Weight.NORMAL)`: `Weight.THICK` draws the slot texts bold and measures them with the bold face (D150).

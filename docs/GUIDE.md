@@ -757,7 +757,7 @@ bold face (D150).
 
 `text_ink_box(content, point, height_mm, *, anchor, font, turn=False)` returns the `Box` one line of `text_tag` covers: its `text_width` by one cap height, with `anchor` naming the end on `point`; with `turn` the box lies west of `point` and the text reads upward. It is `corner_text` read the other way (D147).
 
-`read_ink(svg)` reads a page symdef wrote and returns an `Ink` in sheet millimetres: `segments` (lines, polylines, polygons with their closing side), `arcs` (`InkArc`: start, end, radius), `circles` and `texts` (`InkText`: point, anchor, size, string, turn). It reads `svg g title text line polyline polygon rect circle path` (a `title` is ignored, a `rect` is four segments from its top-left corner clockwise), path `M` and `A`, and `translate` and quarter-turn `rotate`; anything else, such as `scale`, `use` or a path `L`, raises `InvalidValueError`. Pair it with `text_ink_box` to find where each text lies (D147).
+`read_ink(svg)` reads a page symdef wrote and returns an `Ink` in sheet millimetres (`groups` holds, for each `<g>` with a class, an `InkGroup` of its `ident`, `classes`, `data` and own `ink`; ink belongs to the nearest such group): `segments` (lines, polylines, polygons with their closing side), `arcs` (`InkArc`: start, end, radius), `circles` and `texts` (`InkText`: point, anchor, size, string, turn). It reads `svg g title text line polyline polygon rect circle path` (a `title` is ignored, a `rect` is four segments from its top-left corner clockwise), path `M` and `A`, and `translate` and quarter-turn `rotate`; anything else, such as `scale`, `use` or a path `L`, raises `InvalidValueError`. Pair it with `text_ink_box` to find where each text lies (D147).
 
 ## Bare shapes in millimetres
 

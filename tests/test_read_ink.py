@@ -6,6 +6,8 @@ from svg_golden_symbols import GOLDEN_SYMBOLS
 from symdef import (
     Box,
     FontMetrics,
+    Ink,
+    InkGroup,
     Point,
     Weight,
     corner_text,
@@ -216,3 +218,34 @@ def test_a_title_is_skipped_and_reads_no_ink():
 def test_a_group_with_a_title_reads_back():
     body = '<rect x="0" y="0" width="2" height="1"/>'
     assert len(read_ink(page(group_mm(body, (1, 1), title="T"))).segments) == 4
+
+
+def test_ink_belongs_to_the_nearest_group_with_a_class():
+    ink = read_ink(
+        page(
+            '<line x1="0" y1="0" x2="1" y2="0"/>'
+            '<g transform="translate(10 0)" id="K1" class="device a" data-tag="K1" data-n="2">'
+            '<g transform="translate(0 5)"><line x1="0" y1="0" x2="1" y2="0"/></g>'
+            '<g class="terminal"><circle cx="0" cy="0" r="1"/></g>'
+            "</g>"
+            '<g class="wire"/>'
+        )
+    )
+    device, terminal, wire = ink.groups
+    assert (device.ident, device.classes, device.data) == (
+        "K1",
+        "device a",
+        (("tag", "K1"), ("n", "2")),
+    )
+    assert device.ink == Ink(((Point(10, 5), Point(11, 5)),), (), (), ())
+    assert terminal == InkGroup("", "terminal", (), Ink((), (), (ink.circles[0],), ()))
+    assert wire == InkGroup("", "wire", (), Ink((), (), (), ()))
+    assert ink.segments == ((Point(0, 0), Point(1, 0)), (Point(10, 5), Point(11, 5)))
+
+
+def test_a_group_reads_what_group_mm_writes():
+    body = '<line x1="0" y1="0" x2="1" y2="0"/>'
+    fragment = group_mm(body, (1, 1), ident="S1", classes="device", data=(("tag", "<K&1>"),))
+    (group,) = read_ink(page(fragment)).groups
+    assert (group.ident, group.classes, group.data) == ("S1", "device", (("tag", "<K&1>"),))
+    assert group.ink.segments == ((Point(1, 1), Point(2, 1)),)

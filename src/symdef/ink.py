@@ -56,6 +56,17 @@ class Ink:
     arcs: tuple[InkArc, ...]
     circles: tuple[InkCircle, ...]
     texts: tuple[InkText, ...]
+    groups: tuple[InkGroup, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class InkGroup:
+    """One `<g>` with a class: `ident`, `classes`, `data` pairs as written, and its own `ink`."""
+
+    ident: str
+    classes: str
+    data: tuple[tuple[str, str], ...]
+    ink: Ink
 
 
 type _Item = tuple[Point, Point] | InkArc | InkCircle | InkText
@@ -164,16 +175,37 @@ def _drawn(name: str, node: ET.Element, at: _Move) -> list[_Item]:
     return []
 
 
-def _walk(node: ET.Element, outer: _Move) -> Iterator[_Item]:
+def _walk(
+    node: ET.Element, outer: _Move, groups: list[ET.Element], owner: int | None
+) -> Iterator[tuple[int | None, _Item]]:
+    """Yield each item with the index of its group in `groups`, filled as the walk goes."""
     name = node.tag.rpartition("}")[2]
     if name not in ("svg", "g", "title", *_DRAWN):
         names = " ".join(("svg", "g", "title", *_DRAWN))
         msg = f"read_ink: element <{name}> is outside the subset of {names}"
         raise InvalidValueError(msg)
     at = outer.inside(_move(node.get("transform")))
-    yield from _drawn(name, node, at)
+    if name == "g" and node.get("class"):
+        owner = len(groups)
+        groups.append(node)
+    yield from ((owner, item) for item in _drawn(name, node, at))
     for child in node:
-        yield from _walk(child, at)
+        yield from _walk(child, at, groups, owner)
+
+
+def _ink(items: list[_Item], groups: tuple[InkGroup, ...] = ()) -> Ink:
+    return Ink(
+        tuple(i for i in items if isinstance(i, tuple)),
+        tuple(i for i in items if isinstance(i, InkArc)),
+        tuple(i for i in items if isinstance(i, InkCircle)),
+        tuple(i for i in items if isinstance(i, InkText)),
+        groups,
+    )
+
+
+def _group(node: ET.Element, items: list[_Item]) -> InkGroup:
+    data = tuple((k[5:], v) for k, v in node.attrib.items() if k.startswith("data-"))
+    return InkGroup(node.get("id", ""), node.get("class", ""), data, _ink(items))
 
 
 def read_ink(svg: str) -> Ink:
@@ -184,7 +216,8 @@ def read_ink(svg: str) -> Ink:
     `rotate(a cx cy)` of a quarter turn. Anything else raises `InvalidValueError`, so a change in
     what symdef writes cannot pass unseen. A polygon adds its closing segment; a rect is four
     segments, top-left, top-right, bottom-right, bottom-left and back; a text keeps its own
-    anchor, size and string, and `turn` when it is rotated -90 in all. Nothing is
+    anchor, size and string, and `turn` when it is rotated -90 in all. `groups` lists each `g`
+    with a class, holding the ink whose nearest such group it is. Nothing is
     measured: `text_ink_box` gives a text's box. Raises `InvalidValueError` for text that is not
     XML, a root that is not `svg`, and anything outside the subset.
     """
@@ -196,10 +229,10 @@ def read_ink(svg: str) -> Ink:
     if root.tag.rpartition("}")[2] != "svg":
         msg = f"read_ink: the root is <{root.tag}>, not an svg; pass a whole page"
         raise InvalidValueError(msg)
-    items = list(_walk(root, _Move(0, 0.0, 0.0)))
-    return Ink(
-        tuple(i for i in items if isinstance(i, tuple)),
-        tuple(i for i in items if isinstance(i, InkArc)),
-        tuple(i for i in items if isinstance(i, InkCircle)),
-        tuple(i for i in items if isinstance(i, InkText)),
-    )
+    nodes: list[ET.Element] = []
+    items = list(_walk(root, _Move(0, 0.0, 0.0), nodes, None))
+    own: list[list[_Item]] = [[] for _ in nodes]
+    for owner, item in items:
+        if owner is not None:
+            own[owner].append(item)
+    return _ink([item for _, item in items], tuple(map(_group, nodes, own, strict=True)))

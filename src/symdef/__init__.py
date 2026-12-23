@@ -33,7 +33,7 @@ from symdef.geometry import (
 )
 from symdef.gridmeasure import Measure, measure
 from symdef.gridtypes import GridBox, GridPoint, GridPort
-from symdef.ink import Ink, InkArc, InkCircle, InkText, read_ink
+from symdef.ink import Ink, InkArc, InkCircle, InkGroup, InkText, read_ink
 from symdef.leads import leads, only_ports
 from symdef.model import (
     Allow,
@@ -106,6 +106,7 @@ __all__ = [
     "InkArc",
     "InkBoxes",
     "InkCircle",
+    "InkGroup",
     "InkText",
     "InvalidValueError",
     "Library",

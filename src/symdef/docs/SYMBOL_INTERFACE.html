@@ -91,6 +91,7 @@ with a dated entry in the change list below and in <code>docs/DECISIONS.md</code
 <tr><td>2026-10-07</td><td>0.5.0</td><td>The newcomer's path: <code>symdef init</code>, <code>build</code> and <code>check</code>, also functions (D48). The module <code>build</code> is now <code>files</code>.</td></tr>
 <tr><td>2026-10-07</td><td>0.5.0</td><td>No runtime dependency: the contract library is gone and a gate script checks purity (D49). <code>repeat</code>'s preconditions raise <code>ValueError</code>.</td></tr>
 <tr><td>2026-10-07</td><td>0.5.0</td><td>Section 1 and sections 12 to 14 no longer describe predecessors or one data repo; the section 12 layout and gates are the generic ones. <code>library.toml</code> may carry <code>package</code> (D45).</td></tr>
+<tr><td>2026-12-23</td><td>0.45.0</td><td><code>read_ink</code> also returns <code>Ink.groups</code>: one <code>InkGroup</code> per <code>&lt;g&gt;</code> with a class, in document order, holding its <code>ident</code>, <code>classes</code>, <code>data</code> pairs and own <code>ink</code>; ink belongs to the nearest such group (D151).</td></tr>
 </table>
 
 <nav>
