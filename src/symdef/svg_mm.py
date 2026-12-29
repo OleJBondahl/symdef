@@ -156,7 +156,7 @@ def _slot_texts(mm: _Mm, symbol: Symbol, texts: Mapping[str, str] | None) -> lis
     if texts is None:
         return []
     cap = mm.cap_ratio * mm.font / mm.module
-    pitch = line_step(mm.metrics, mm.font / mm.module, cap, mm.grid) / cap
+    pitch = line_step(mm.metrics, mm.font / mm.module, cap, mm.grid) / cap if cap else 0.0
     tags = []
     for slot in _slots_by_id(symbol):
         if texts.get(slot.id):

@@ -1910,4 +1910,4 @@ Cost if wrong: an additive field and name, minor 0.45.0. A group holding its sub
 
 Decided: `slottext.line_step` alone gives the step between stacked baselines; the box of a text (`text_box`, `slot_lines`) and `to_fragment_mm` both call it. By `text_block = "grid"` it is a row of the text height in whole divisions, by "cap" `LINE_PITCH` cap heights. `to_fragment` (module units) draws a sample at its own size with no font metrics and keeps `LINE_PITCH`; `text_tag` keeps its stated difference (D145).
 Why: the box counted the grid row and the SVG drew the cap pitch, so the last lines of a long text left the measured block.
-Cost if wrong: the lines after the first move in a drawing with a "grid" font; minor 0.46.0.
+Cost if wrong: texts of two or more lines move in a drawing with a "grid" font; minor 0.46.0.

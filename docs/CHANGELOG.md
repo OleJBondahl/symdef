@@ -4,7 +4,7 @@ What changed in the public surface of each release: a name added, removed or mov
 
 ## 0.46.0
 
-- Changed: under a font with `text_block = "grid"`, the slot texts of `to_fragment_mm(..., library=)` step their lines by the row of divisions that `text_box` counts, not by 1.5 cap heights, so every line lies in the measured block; only the second and later lines move. `to_fragment` draws a sample with no font metrics and is unchanged (D152).
+- Changed: under a font with `text_block = "grid"`, the slot texts of `to_fragment_mm(..., library=)` step their lines by the row of divisions that `text_box` counts, not by 1.5 cap heights, so each line's baseline and capitals stay in the measured block; descenders can hang out of it, by the older offset of the drawn text from that block. Only texts of two or more lines move. `to_fragment` draws a sample with no font metrics and is unchanged (D152).
 
 ## 0.45.0
 
