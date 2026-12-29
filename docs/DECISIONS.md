@@ -1905,3 +1905,9 @@ Cost if wrong: a caller that bolds other markup writes the `<g>` itself.
 Decided: `Ink` gains `groups: tuple[InkGroup, ...]`, one per `<g>` with a non-empty `class`, in the order the groups open. `InkGroup(ident, classes, data, ink)` holds the `id` (empty when absent), the `class` string, the `data-*` pairs without the prefix, all three spelled as `group_mm` takes them (D146), and the group's own ink as an `Ink` with no groups, in the sheet's millimetres. Ink belongs to its nearest enclosing classed group; a group without a class is passed through. The four flat fields keep every item in the same order. One walk; no filter argument.
 Why: a caller that checks a page needs to know which object drew each mark.
 Cost if wrong: an additive field and name, minor 0.45.0. A group holding its subgroups' ink too would be a change of meaning.
+
+## D152: a slot text is drawn with the line step its box counts
+
+Decided: `slottext.line_step` alone gives the step between stacked baselines; the box of a text (`text_box`, `slot_lines`) and `to_fragment_mm` both call it. By `text_block = "grid"` it is a row of the text height in whole divisions, by "cap" `LINE_PITCH` cap heights. `to_fragment` (module units) draws a sample at its own size with no font metrics and keeps `LINE_PITCH`; `text_tag` keeps its stated difference (D145).
+Why: the box counted the grid row and the SVG drew the cap pitch, so the last lines of a long text left the measured block.
+Cost if wrong: the lines after the first move in a drawing with a "grid" font; minor 0.46.0.

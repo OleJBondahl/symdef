@@ -2,6 +2,10 @@
 
 What changed in the public surface of each release: a name added, removed or moved, and a type that widened. Every change to `surface.toml` has a line here. The reasons are in [the decisions](DECISIONS.md).
 
+## 0.46.0
+
+- Changed: under a font with `text_block = "grid"`, the slot texts of `to_fragment_mm(..., library=)` step their lines by the row of divisions that `text_box` counts, not by 1.5 cap heights, so every line lies in the measured block; only the second and later lines move. `to_fragment` draws a sample with no font metrics and is unchanged (D152).
+
 ## 0.45.0
 
 - Added: `Ink.groups`, one `InkGroup(ident, classes, data, ink)` per `<g>` with a class, in document order; ink belongs to the nearest such group. The other fields are unchanged. New type `InkGroup` (D151).

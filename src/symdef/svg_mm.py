@@ -21,7 +21,7 @@ from symdef.geometry import (
     arc_sweep,
 )
 from symdef.model import Library, Symbol
-from symdef.slottext import stack_shifts
+from symdef.slottext import line_step, stack_shifts
 from symdef.svg import (
     _FULL_TURN,
     _HALF_TURN,
@@ -39,6 +39,7 @@ from symdef.svg import (
     slot_text_tag,
     title_tag,
 )
+from symdef.units import DEFAULT_GRID, Grid
 
 
 class _Mm(NamedTuple):
@@ -54,6 +55,7 @@ class _Mm(NamedTuple):
     muted: str | None
     metrics: FontMetrics | None
     bold: bool
+    grid: Grid
 
     def xy(self, p: Point) -> tuple[str, str]:
         """Return a point as two millimetre numbers."""
@@ -153,12 +155,14 @@ def _slot_texts(mm: _Mm, symbol: Symbol, texts: Mapping[str, str] | None) -> lis
     """Draw the caller's strings, one tag per slot in id order; the size is the caller's font."""
     if texts is None:
         return []
+    cap = mm.cap_ratio * mm.font / mm.module
+    pitch = line_step(mm.metrics, mm.font / mm.module, cap, mm.grid) / cap
     tags = []
     for slot in _slots_by_id(symbol):
         if texts.get(slot.id):
             anchor, east, south = slot_align(slot)
             lines = texts[slot.id].split("\n")
-            for line, shift in zip(lines, stack_shifts(slot, len(lines)), strict=True):
+            for line, shift in zip(lines, stack_shifts(slot, len(lines), pitch), strict=True):
                 across = (east + shift, south) if slot.turn else (east, south + shift)
                 tag = slot_text_tag(
                     (
@@ -309,6 +313,7 @@ def to_fragment_mm(  # noqa: PLR0913 - one physical size per keyword
         muted,
         None if library is None else library.font,
         font_weight is Weight.THICK,
+        DEFAULT_GRID if library is None else library.grid,
     )
     lines = [
         group_open(muted, id_attr(ident) + class_attr(classes) + data_attrs(data)),

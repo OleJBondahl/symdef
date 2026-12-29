@@ -515,7 +515,7 @@ assert (
 )
 ```
 
-`[font] text_block` picks how a text block is set. "cap" (the default) puts rows 1.5 cap heights apart with the block centred on its cap height. "grid" puts rows the text height rounded up to whole divisions apart, snaps the block top down to a division and the baseline an ascent below it; a centred text sits at the box's start edge plus half its divisions, floored (D96); `slot_lines`, `text_box` and `slot_box` take the library's `grid` for it (D95).
+`[font] text_block` picks how a text block is set. "cap" (the default) puts rows 1.5 cap heights apart with the block centred on its cap height. "grid" puts rows the text height rounded up to whole divisions apart, snaps the block top down to a division and the baseline an ascent below it; a centred text sits at the box's start edge plus half its divisions, floored (D96); `slot_lines`, `text_box` and `slot_box` take the library's `grid` for it (D95). `to_fragment_mm` steps its slot texts by the same rows (D152).
 
 `fitted_symbol(symbol, texts, library, text_height)` does the same for one symbol (D95). Each slot named
 in `texts` must hold its text as `text_box` measures it, a multi-line text by its whole block and a

@@ -115,26 +115,36 @@ def _before(slot: Slot) -> float:
     return (1 - (slot.side.dx if slot.turn else slot.side.dy)) / 2
 
 
-def row_shifts(before: float, count: int) -> tuple[float, ...]:
+def line_step(font: FontMetrics | None, height: float, cap: float, grid: Grid) -> float:
+    """Return the step between stacked baselines, in module units, for a text box and its SVG.
+
+    By "grid" a row of `height` in whole divisions, else `LINE_PITCH` times the cap height `cap`.
+    """
+    if font is not None and font.text_block == "grid":
+        return from_divisions(grid, ceil_divisions(grid, height))
+    return LINE_PITCH * cap
+
+
+def row_shifts(before: float, count: int, pitch: float = LINE_PITCH) -> tuple[float, ...]:
     """Return each of `count` lines' shift from the first line's baseline, in cap heights (D95).
 
     `before` is the share of the block that lies before the first line, 0 to 1; the lines are
-    `LINE_PITCH` apart. Slot text and `text_tag` stack through this one function (D145).
+    `pitch` apart. Slot text and `text_tag` stack through this one function (D145).
     """
-    lead = before * extra_lines(count, LINE_PITCH)
-    return tuple(LINE_PITCH * i - lead for i in range(count))
+    lead = before * extra_lines(count, pitch)
+    return tuple(pitch * i - lead for i in range(count))
 
 
-def stack_shifts(slot: Slot, count: int) -> tuple[float, ...]:
+def stack_shifts(slot: Slot, count: int, pitch: float = LINE_PITCH) -> tuple[float, ...]:
     """Return each of `count` lines' shift from a single line's baseline, in cap heights (D95)."""
-    return row_shifts(_before(slot), count)
+    return row_shifts(_before(slot), count, pitch)
 
 
 def _grid_block(
     slot: Slot, count: int, height: float, font: FontMetrics, grid: Grid
 ) -> list[float]:
     """Return each baseline by the "grid" rule: rows of `height` rounded up, top snapped down."""
-    pitch = from_divisions(grid, ceil_divisions(grid, height))
+    pitch = line_step(font, height, cap_height(font, height), grid)
     at = slot.position.x if slot.turn else slot.position.y
     top = (
         math.floor(
@@ -203,7 +213,7 @@ def _depths(font: FontMetrics | None, height: float, grid: Grid) -> tuple[float,
     """Return how far a line's box lies behind and ahead of its baseline."""
     if font is not None and font.text_block == "grid":
         back = font.ascent / font.units_per_em * height
-        return back, from_divisions(grid, ceil_divisions(grid, height)) - back
+        return back, line_step(font, height, cap_height(font, height), grid) - back
     return cap_height(font, height), 0.0
 
 
